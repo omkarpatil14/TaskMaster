@@ -74,6 +74,11 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     const next = getSession();
     if (ok && next) {
       res = await send(path, options, next.accessToken);
+    } else if (next) {
+      // The refresh call failed for a transient reason (network, 5xx, cold
+      // start) and the session was kept. Don't report 401 here: callers treat
+      // 401 as "signed out" and would revoke a refresh token that still works.
+      throw new ApiError("Couldn't renew your session. Please try again.", 503);
     }
   }
 

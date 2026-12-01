@@ -28,11 +28,16 @@ function isFuture(iso: string | undefined): boolean {
   return !!iso && new Date(iso).getTime() > Date.now();
 }
 
-/** A session is usable if either the access token or the refresh token is still valid. */
+/**
+ * A session is usable only if it carries a refresh token and either token is
+ * still valid. Sessions saved before refresh tokens existed have no refresh
+ * token, so they could never be renewed: the user was silently logged out when
+ * the access token expired, without `/auth/refresh` ever being called.
+ * Treating them as unusable sends the user to sign in once and get a full session.
+ */
 function isUsable(s: Session | null): s is Session {
-  if (!s) return false;
-  if (s.refreshToken && isFuture(s.refreshTokenExpiresAtUtc)) return true;
-  return isFuture(s.expiresAtUtc);
+  if (!s || !s.refreshToken) return false;
+  return isFuture(s.refreshTokenExpiresAtUtc) || isFuture(s.expiresAtUtc);
 }
 
 export function readStoredSession(): Session | null {
