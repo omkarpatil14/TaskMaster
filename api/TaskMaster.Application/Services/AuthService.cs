@@ -87,7 +87,7 @@ public class AuthService : IAuthService
         {
             Id = Guid.NewGuid(),
             UserId = user.Id,
-            TokenHash = _jwtTokenService.HashToken(refreshToken),   // store only the hash
+            TokenHash = _jwtTokenService.HashToken(refreshToken),
             CreatedAtUtc = DateTime.UtcNow,
             ExpiresAtUtc = refreshExpires
         }, cancellationToken);
