@@ -76,7 +76,7 @@ export function MetricsPanel({ days, tasks, today, rangeLabel }: Props) {
         <Stat
           label="Current streak"
           value={`${a.currentStreak}d`}
-          hint={`Best ${a.bestStreak}d (≥80% days)`}
+          hint={`Best ${a.bestStreak}d (days with 1+ done)`}
           accent
         />
         <Stat

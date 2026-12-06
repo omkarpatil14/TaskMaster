@@ -60,7 +60,7 @@ export default function HomePage() {
         <div className="animate-rise-delay-2 mt-16 grid max-w-3xl gap-3 sm:grid-cols-3">
           {[
             { t: "Heat map", d: "See consistency light up" },
-            { t: "Streaks", d: "Track ≥80% days in a row" },
+            { t: "Streaks", d: "Finish at least one task a day, every day" },
             { t: "Weekday intel", d: "Find your weak spots" },
           ].map((item) => (
             <div key={item.t} className="panel panel-accent rounded-2xl p-4">
