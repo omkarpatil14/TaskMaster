@@ -323,19 +323,20 @@ function analyze(days) {
     rate: 0,
   };
 
+  // Streak = consecutive calendar days with at least one completed task.
+  // Today doesn't break it until the day is over.
   let currentStreak = 0;
   for (let i = days.length - 1; i >= 0; i--) {
     const d = days[i];
-    if (d.expected === 0) continue;
-    if (d.rate >= 0.8) currentStreak += 1;
+    if (d.completed >= 1) currentStreak += 1;
+    else if (d.date === todayIso) continue;
     else break;
   }
 
   let bestStreak = 0;
   let run = 0;
   for (const d of days) {
-    if (d.expected === 0) continue;
-    if (d.rate >= 0.8) {
+    if (d.completed >= 1) {
       run += 1;
       bestStreak = Math.max(bestStreak, run);
     } else {

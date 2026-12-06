@@ -34,8 +34,9 @@ function parseDate(iso: string): Date {
   return new Date(y, m - 1, d);
 }
 
-function isSolidDay(day: HeatmapDay): boolean {
-  return day.expected > 0 && day.rate >= 0.8;
+/** A day keeps the streak alive if at least one task was completed. */
+function isStreakDay(day: HeatmapDay): boolean {
+  return day.completed >= 1;
 }
 
 function isMissDay(day: HeatmapDay): boolean {
@@ -55,19 +56,21 @@ export function buildAnalytics(days: HeatmapDay[], todayIso: string): AnalyticsS
     rate: 0,
   };
 
+  // `days` holds every calendar day in the range, so walking it in order
+  // checks consecutive days. Any day without a completion breaks the streak,
+  // except today, which still has time left.
   let currentStreak = 0;
   for (let i = days.length - 1; i >= 0; i--) {
     const day = days[i];
-    if (day.expected === 0) continue;
-    if (isSolidDay(day)) currentStreak += 1;
+    if (isStreakDay(day)) currentStreak += 1;
+    else if (day.date === todayIso) continue;
     else break;
   }
 
   let bestStreak = 0;
   let running = 0;
   for (const day of days) {
-    if (day.expected === 0) continue;
-    if (isSolidDay(day)) {
+    if (isStreakDay(day)) {
       running += 1;
       bestStreak = Math.max(bestStreak, running);
     } else {
